@@ -33,16 +33,18 @@ def beam_search(model, src, src_mask, start_id, end_id, max_len, beam_size, leng
             log_probs = torch.log_softmax(logits[0], dim=-1)
             top_scores, top_ids = torch.topk(log_probs, beam_size)
             for s, tid in zip(top_scores.tolist(), top_ids.tolist()):
-                new_score = score + s
-                new_tokens = tokens + [tid]
-                if tid == end_id:
-                    finished.append((normalize(new_score, len(new_tokens)), new_tokens))
-                else:
-                    candidates.append((new_score, new_tokens, next_state))
-        if not candidates or len(finished) >= beam_size:
-            break
+                candidates.append((score + s, tokens + [tid], next_state))
+
+        # Rank all extensions together: only the best beam_size survive, finished or not.
         candidates.sort(key=lambda x: x[0], reverse=True)
-        beams = candidates[:beam_size]
+        beams = []
+        for score, tokens, state in candidates[:beam_size]:
+            if tokens[-1] == end_id:
+                finished.append((normalize(score, len(tokens)), tokens))
+            else:
+                beams.append((score, tokens, state))
+        if not beams or len(finished) >= beam_size:
+            break
 
     if not finished:
         finished = [(normalize(s, len(t)), t) for s, t, _ in beams]

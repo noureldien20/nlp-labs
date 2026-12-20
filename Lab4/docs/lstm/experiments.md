@@ -41,7 +41,10 @@ The test split is not used.
 | Model | Final Parameters | Best Val Loss | Best Val BLEU |
 |---|---:|---:|---:|
 | Transformer (Part 1, `experiments.md`) | 2,219,136 | 1.158 | 0.582 |
-| **LSTM + Additive Attention (Part 2)** | **10,725,760** | **1.196** | **0.594** |
+| **LSTM + Additive Attention (Part 2)** | **10,725,760** | **1.196** | **0.597** |
+
+The LSTM figure here is with the corrected beam search (see below). The run table above was scored with
+the earlier search, which gave 0.594 for the same settings.
 
 > Note: Run 5 (`embed_size=512, hidden_size=512, dropout=0.3`) achieved the lowest validation loss of all runs (`1.086`), while Run 7 (`embed_size=512, hidden_size=256, dropout=0.1`) achieved the highest validation BLEU (`0.594`).
 
@@ -52,8 +55,18 @@ The test split is not used.
 - In `experiments_lstm.py`, lowering `learning_rate` to `0.0005` / `0.0003` peaked at epoch 10, meaning those two runs were still training when stopped.
 - The LSTM model has ~4.8× more parameters than the final Transformer (`10.7M` vs `2.2M`).
 
-## Next Steps
+## Final model: beam size and test BLEU
 
-- Run `python evaluate_lstm.py validation` and `python evaluate_lstm.py test` locally (requires `datasets`, `tokenizers`, `nltk`) to fill in beam-size and test BLEU tables.
-- Run `python visualize_lstm.py` locally (requires `matplotlib`, `tokenizers`) to generate `plots/lstm/losses.png` and `plots/lstm/attention.png`.
-- Update `LSTMConfig` defaults in `config.py` if you want `train_lstm.py` to default to the winning configuration (`embed_size=512, hidden_size=256, lstm_dropout=0.1`).
+Retrained on a Colab T4 (seed 42) with the final configuration, now the default in `lstm/config.py`.
+The best epoch (8) and its train and validation losses (0.112, 1.196) match run 7.
+
+| Decoding | Validation BLEU | Test BLEU |
+|---|---:|---:|
+| Greedy (beam size 1) | 0.574 | 0.562 |
+| Beam size 3 | 0.596 | 0.585 |
+| Beam size 5 | 0.597 | 0.590 |
+
+**Beam search correction.** The earlier search counted every `</s>` among each beam's top words as a
+finished translation, however unlikely, and so could stop too early. It now ranks the extensions of all
+beams together and keeps only the best ones, as the Transformer's search does. The run table above was
+not rerun with the corrected search.

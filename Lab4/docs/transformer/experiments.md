@@ -54,7 +54,10 @@ The test split is not used.
 
 ## Test BLEU
 
-| Model | Greedy | Beam search |
-|---|---|---|
-| Transformer | | |
-| LSTM | | |
+Both final models were retrained on a Colab T4 (seed 42) and scored once on the test split, after all
+settings had been chosen on validation. The Transformer reproduced its validation BLEU above.
+
+| Model | Greedy | Beam search (size 3) | Beam search (size 5) |
+|---|---|---|---|
+| Transformer | 0.539 | 0.566 | 0.566 |
+| LSTM | 0.562 | 0.585 | 0.590 |

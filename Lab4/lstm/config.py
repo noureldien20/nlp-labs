@@ -3,11 +3,11 @@ from dataclasses import dataclass
 
 @dataclass
 class LSTMConfig:
-    embed_size: int = 256
-    hidden_size: int = 512
+    embed_size: int = 512
+    hidden_size: int = 256
     encoder_bidirectional: bool = True
     num_layers: int = 1
-    lstm_dropout: float = 0.3
+    lstm_dropout: float = 0.1
     max_sequence_length: int = 32
     batch_size: int = 32
     learning_rate: float = 1e-3

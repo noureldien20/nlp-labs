@@ -4,7 +4,8 @@ import unicodedata
 
 def normalize(text):
     """Write the text like the dataset: lowercase, no accents or apostrophes, spaced punctuation."""
-    text = unicodedata.normalize("NFD", text.lower().replace("œ", "oe"))
+    # The dataset drops "œ" altogether ("sœur" is written "s ur"), so the input must do the same.
+    text = unicodedata.normalize("NFD", text.lower().replace("œ", " "))
     text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
     text = re.sub(r"([.!?])", r" \1 ", text)
     text = re.sub(r"[^a-z.!?]+", " ", text)
