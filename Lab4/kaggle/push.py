@@ -20,7 +20,7 @@ LAB = HERE.parent
 
 
 def bundle():
-    files = [*LAB.glob("*.py"), *LAB.glob("transformer/**/*.py"), HERE / "run_lab4.py"]
+    files = [*LAB.glob("*.py"), *LAB.glob("transformer/**/*.py"), *LAB.glob("lstm/**/*.py"), HERE / "run_lab4.py"]
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(files):
