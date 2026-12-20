@@ -8,7 +8,7 @@ import argparse
 from pathlib import Path
 
 URL = "https://drive.google.com/drive/folders/1DUIB2dSLI2sNieaIqi54biB27IUUbFBh"
-DATA = Path(__file__).resolve().parent / "data"
+DATA = Path(__file__).resolve().parent.parent / "data"
 EXPECTED = [
     "parallel_en_fr_corpus/dataset_dict.json",
     *(f"parallel_en_fr_corpus/{split}/{name}"

@@ -1,15 +1,14 @@
-from pathlib import Path
-
 import torch
 
-from checkpoint import load_checkpoint
-from config import LSTMConfig
-from data import load_tokenizers
-from decode import lstm_beam_search
-from lstm.model import Seq2SeqLSTM
-from translate import ids_to_text, normalize
+from lstm.config import LSTMConfig
+from lstm.decode import beam_search
+from lstm.model.model import Seq2SeqLSTM
+from shared.checkpoint import load_checkpoint
+from shared.config import CHECKPOINTS_DIR
+from shared.data import load_tokenizers
+from shared.text import ids_to_text, normalize
 
-BEST = Path(__file__).resolve().parent / "checkpoints" / "lstm_best.pt"
+BEST = CHECKPOINTS_DIR / "lstm" / "lstm_best.pt"
 
 
 def load_model(path=BEST):
@@ -27,7 +26,7 @@ def load_model(path=BEST):
 def translate(model, french, tokenizers, config, beam_size=5, length_penalty=1.0):
     device = next(model.parameters()).device
     src = torch.tensor([tokenizers[0].encode(french).ids], device=device)
-    ids = lstm_beam_search(
+    ids = beam_search(
         model,
         src,
         src == config.pad_id,

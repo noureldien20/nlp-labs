@@ -1,7 +1,7 @@
 from torch import nn
-from transformer.attention import causal_mask, padding_mask
-from transformer.embedding import Embedding
-from transformer.layers import DecoderLayer, EncoderLayer
+from transformer.model.attention import causal_mask, padding_mask
+from transformer.model.embedding import Embedding
+from transformer.model.layers import DecoderLayer, EncoderLayer
 
 
 class Encoder(nn.Module):

@@ -1,14 +1,13 @@
-from pathlib import Path
-
 import torch
 
-from checkpoint import load_checkpoint
-from decode import lstm_beam_search
-from translate import normalize
-from translate_lstm import BEST, load_model
-from visualize import plot_attention, plot_losses
+from lstm.decode import beam_search
+from lstm.translate import BEST, load_model
+from shared.checkpoint import load_checkpoint
+from shared.config import PLOTS_DIR
+from shared.plotting import plot_attention, plot_losses
+from shared.text import normalize
 
-PLOTS = Path(__file__).resolve().parent / "plots"
+PLOTS = PLOTS_DIR / "lstm"
 
 
 @torch.no_grad()
@@ -18,7 +17,7 @@ def plot_sentence(model, french, tokenizers, config):
     encoded = tokenizers[0].encode(normalize(french))
     src = torch.tensor([encoded.ids], device=device)
     src_mask = src == config.pad_id
-    output = lstm_beam_search(model, src, src_mask, config.start_id, config.end_id, config.max_sequence_length, 5, 1.0)
+    output = beam_search(model, src, src_mask, config.start_id, config.end_id, config.max_sequence_length, 5, 1.0)
 
     encoder_outputs, state = model.encode(src, src_mask)
     weights_list = []
@@ -35,7 +34,7 @@ def plot_sentence(model, french, tokenizers, config):
         predicted,
         encoded.tokens,
         "LSTM additive attention",
-        PLOTS / "lstm_attention.png",
+        PLOTS / "attention.png",
         "English word being predicted",
         "French",
     )
@@ -43,9 +42,9 @@ def plot_sentence(model, french, tokenizers, config):
 
 
 if __name__ == "__main__":
-    PLOTS.mkdir(exist_ok=True)
+    PLOTS.mkdir(parents=True, exist_ok=True)
     model, tokenizers, config = load_model()
     _, _, history = load_checkpoint(BEST.with_name("lstm_last.pt"), model)
-    plot_losses(history, PLOTS / "lstm_losses.png")
+    plot_losses(history, PLOTS / "losses.png")
     load_checkpoint(BEST, model)
     plot_sentence(model, "Je suis très content de te voir.", tokenizers, config)

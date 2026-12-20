@@ -6,11 +6,12 @@ from multiprocessing import get_context
 
 import torch
 
-from config import TransformerConfig
-from data import load_split
-from evaluate import bleu, translate_split
-from train import CHECKPOINTS, train
-from translate import load_model
+from shared.data import load_split
+from shared.metrics import bleu
+from transformer.config import TransformerConfig
+from transformer.evaluate import translate_split
+from transformer.train import CHECKPOINTS, train
+from transformer.translate import load_model
 
 # The handout's table, written out so it stays the starting point if config.py changes.
 BASELINE = dict(hidden_size=32, intermediate_size=128, num_attention_heads=4, num_encoder_layers=3,
@@ -43,7 +44,7 @@ def run_trial(number, config, change):
 
 
 def search(baseline=BASELINE, steps=STEPS):
-    CHECKPOINTS.mkdir(exist_ok=True)
+    CHECKPOINTS.mkdir(parents=True, exist_ok=True)
     best_config, best, results = TransformerConfig(**baseline), None, []
     with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
         for step in [[{}], *steps]:

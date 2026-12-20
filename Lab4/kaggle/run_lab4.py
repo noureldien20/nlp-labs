@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MODE = os.environ["LAB4_MODE"]  # "smoke", or the script to run: "train" / "experiments"
+MODE = os.environ["LAB4_MODE"]  # "smoke", or a module to run: "transformer.train", "lstm.train", etc.
 LAB = Path(__file__).resolve().parent.parent
 OUT = Path("/kaggle/working/checkpoints")
 
@@ -24,7 +24,7 @@ def run(*cmd):
 os.chdir(LAB)
 run("nvidia-smi")
 run(sys.executable, "-m", "pip", "install", "-q", "gdown")
-run(sys.executable, "download_data.py")
+run(sys.executable, "-m", "shared.download_data")
 
 OUT.mkdir(parents=True, exist_ok=True)
 for previous in glob.glob("/kaggle/input/**/checkpoints", recursive=True):
@@ -38,10 +38,10 @@ for f in sorted(p for p in (LAB / "data").rglob("*") if p.is_file()):
 
 if MODE == "smoke":
     run(sys.executable, "-c",
-        "import torch, transformers, data, train, decode, transformer.model;"
+        "import torch, transformers, shared.data, transformer.decode, transformer.config, transformer.train, transformer.model.model, lstm.decode, lstm.config, lstm.train, lstm.model.model;"
         "x = torch.ones(2, 2, device='cuda');"
         "print('torch', torch.__version__, '| transformers', transformers.__version__,"
         " '|', torch.cuda.get_device_name(0), '| gpu sum', (x @ x).sum().item());"
         "print('SMOKE OK')")
 else:
-    run(sys.executable, "-u", f"{MODE}.py")
+    run(sys.executable, "-u", "-m", MODE)

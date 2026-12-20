@@ -1,20 +1,23 @@
 import torch
 
-from checkpoint import save_checkpoint
-from config import LSTMConfig
-from data import load_data
-from lstm.model import Seq2SeqLSTM
-from train import CHECKPOINTS, evaluate_loss, train_one_epoch
+from shared.checkpoint import save_checkpoint
+from shared.config import CHECKPOINTS_DIR
+from shared.data import load_data
+from shared.training import evaluate_loss, train_one_epoch
+from transformer.config import TransformerConfig
+from transformer.model.model import Transformer
+
+CHECKPOINTS = CHECKPOINTS_DIR / "transformer"
 
 
-def train(config, name="lstm", seed=42):
+def train(config, name="transformer", seed=42):
     torch.manual_seed(seed)
-    loaders, _ = load_data(config)
+    loaders, tokenizers = load_data(config)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = Seq2SeqLSTM(config).to(device)
+    model = Transformer(config).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.learning_rate)
 
-    CHECKPOINTS.mkdir(exist_ok=True)
+    CHECKPOINTS.mkdir(parents=True, exist_ok=True)
     history = {"train_loss": [], "val_loss": []}
     for epoch in range(config.max_epochs):
         train_loss = train_one_epoch(model, loaders["train"], optimizer, config.pad_id, device)
@@ -30,4 +33,4 @@ def train(config, name="lstm", seed=42):
 
 
 if __name__ == "__main__":
-    train(LSTMConfig())
+    train(TransformerConfig())

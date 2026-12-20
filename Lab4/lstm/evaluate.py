@@ -1,8 +1,8 @@
 import sys
 
-from data import load_split
-from evaluate import bleu
-from translate_lstm import load_model, translate
+from lstm.translate import load_model, translate
+from shared.data import load_split
+from shared.metrics import bleu
 
 
 def translate_split(model, pairs, tokenizers, config, beam_size):

@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 
-from lstm.attention import AdditiveAttention
+from lstm.model.attention import AdditiveAttention
 
 
 class Encoder(nn.Module):

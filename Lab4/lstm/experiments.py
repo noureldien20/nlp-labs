@@ -2,13 +2,12 @@ import json
 import shutil
 from dataclasses import replace
 
-from config import LSTMConfig
-from data import load_split
-from evaluate import bleu
-from evaluate_lstm import translate_split
-from train import CHECKPOINTS
-from train_lstm import train
-from translate_lstm import load_model
+from lstm.config import LSTMConfig
+from lstm.evaluate import translate_split
+from lstm.train import CHECKPOINTS, train
+from lstm.translate import load_model
+from shared.data import load_split
+from shared.metrics import bleu
 
 # The handout's table, written out so it stays the starting point if config.py changes.
 BASELINE = dict(
@@ -53,7 +52,7 @@ def run_trial(number, config, change):
 
 
 def search(baseline=BASELINE, steps=STEPS):
-    CHECKPOINTS.mkdir(exist_ok=True)
+    CHECKPOINTS.mkdir(parents=True, exist_ok=True)
     best_config, best, results = LSTMConfig(**baseline), None, []
     for step in [[{}], *steps]:
         for change in step:

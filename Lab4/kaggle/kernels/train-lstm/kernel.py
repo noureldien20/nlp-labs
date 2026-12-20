@@ -1,4 +1,4 @@
-# Kaggle kernel stub: unpack the Lab 4 code (filled in by push.py) and run it in "train_lstm" mode.
+# Kaggle kernel stub: unpack the Lab 4 code (filled in by push.py) and run it in "lstm.train" mode.
 import base64
 import io
 import os
@@ -8,6 +8,6 @@ import zipfile
 
 CODE = "@@CODE@@"
 
-os.environ["LAB4_MODE"] = "train_lstm"
+os.environ["LAB4_MODE"] = "lstm.train"
 zipfile.ZipFile(io.BytesIO(base64.b64decode(CODE))).extractall("/tmp/Lab4")
 subprocess.run([sys.executable, "/tmp/Lab4/kaggle/run_lab4.py"], check=True)

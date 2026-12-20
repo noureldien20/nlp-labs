@@ -1,16 +1,14 @@
-import re
-import unicodedata
-from pathlib import Path
-
 import torch
 
-from checkpoint import load_checkpoint
-from config import TransformerConfig
-from data import load_tokenizers
-from decode import beam_search
-from transformer.model import Transformer
+from shared.checkpoint import load_checkpoint
+from shared.config import CHECKPOINTS_DIR
+from shared.data import load_tokenizers
+from shared.text import ids_to_text, normalize
+from transformer.config import TransformerConfig
+from transformer.decode import beam_search
+from transformer.model.model import Transformer
 
-BEST = Path(__file__).resolve().parent / "checkpoints" / "transformer_best.pt"
+BEST = CHECKPOINTS_DIR / "transformer" / "transformer_best.pt"
 
 
 def load_model(path=BEST):
@@ -23,20 +21,6 @@ def load_model(path=BEST):
     tokenizers = load_tokenizers()
     tokenizers[0].enable_truncation(config.max_sequence_length)
     return model, tokenizers, config
-
-
-def normalize(text):
-    """Write the text like the dataset: lowercase, no accents or apostrophes, spaced punctuation."""
-    text = unicodedata.normalize("NFD", text.lower().replace("œ", "oe"))
-    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
-    text = re.sub(r"([.!?])", r" \1 ", text)
-    text = re.sub(r"[^a-z.!?]+", " ", text)
-    return text.strip()
-
-
-def ids_to_text(ids, tokenizer, config):
-    special = (config.pad_id, config.start_id, config.end_id)
-    return "".join(tokenizer.id_to_token(i) for i in ids if i not in special).replace("▁", " ").strip()
 
 
 def translate(model, french, tokenizers, config, beam_size=5, length_penalty=1.0):

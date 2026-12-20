@@ -1,5 +1,5 @@
 from torch import nn
-from transformer.attention import MultiHeadAttention
+from transformer.model.attention import MultiHeadAttention
 
 
 class FeedForward(nn.Module):

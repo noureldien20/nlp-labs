@@ -7,7 +7,9 @@ from tokenizers import Tokenizer
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader, Dataset
 
-DATA = Path(__file__).resolve().parent / "data"
+from shared.config import DATA_DIR
+
+DATA = DATA_DIR
 
 
 def load_tokenizers(path=DATA):
@@ -77,7 +79,7 @@ def load_data(config):
 
 
 if __name__ == "__main__":
-    from config import TransformerConfig
+    from transformer.config import TransformerConfig
 
     config = TransformerConfig()
     loaders, (fr, en) = load_data(config)
