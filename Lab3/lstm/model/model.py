@@ -23,7 +23,7 @@ class Encoder(nn.Module):
             dropout=lstm_dropout,
             bidirectional=self.bidirectional,
         )
-        # Project concatenated forward+backward final states down to decoder hidden size.
+        
         self.init_hidden = nn.Linear(self.encoder_out_size, config.hidden_size)
         self.init_cell = nn.Linear(self.encoder_out_size, config.hidden_size)
 
@@ -61,7 +61,7 @@ class Decoder(nn.Module):
             batch_first=True,
             dropout=lstm_dropout,
         )
-        # Handout: combine decoder hidden state, context vector, and previous token embedding.
+        
         combined_size = config.hidden_size + encoder_out_size + config.embed_size
         self.output_projection = nn.Linear(combined_size, config.tgt_vocab_size)
 
@@ -94,7 +94,6 @@ class Seq2SeqLSTM(nn.Module):
         return self.decoder.forward_step(token_id, state, encoder_outputs, src_mask)
 
     def forward(self, src, src_mask, decoder_input, tgt_mask=None):
-        # Matches Transformer.forward signature so train.py's helpers work directly.
         encoder_outputs, state = self.encode(src, src_mask)
         logits_list = []
         for t in range(decoder_input.size(1)):
